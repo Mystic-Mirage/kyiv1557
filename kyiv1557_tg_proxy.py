@@ -114,10 +114,10 @@ def format_line(line, tag=""):
     emoji = ""
     if tag == "s":
         pass
+    elif " холодн" in line:
+        emoji = "💧"
     elif " опаленн" in line or " гаряч" in line:
         emoji = "🌡️"
-    elif " водопостач" in line:
-        emoji = "💧"
     elif " електр" in line:
         emoji = "⚡"
 
