@@ -110,11 +110,15 @@ def diff_message(old, new):
 
 
 def normalize_message(message) -> str:
-    return message.replace("''", "'").replace("\n\n", "\n")
+    return "\n".join(
+        stripped_line
+        for line in message.splitlines()
+        if (stripped_line := line.strip())
+    )
 
 
 def is_warning_message(message):
-    return len(message.splitlines()) > 1
+    return len(normalize_message(message).splitlines()) > 1
 
 
 async def main():
