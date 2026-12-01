@@ -2,6 +2,7 @@ import asyncio
 import difflib
 import html
 import json
+import re
 from configparser import ConfigParser
 from pathlib import Path
 
@@ -110,6 +111,8 @@ def diff_message(old, new):
 
 
 def normalize_message(message) -> str:
+    message = re.sub(r"(?<=\w)''(?=\w)", "'", message)
+    message = message.replace("''", '"')
     return "\n".join(
         stripped_line
         for line in message.splitlines()
