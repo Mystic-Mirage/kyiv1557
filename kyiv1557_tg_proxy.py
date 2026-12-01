@@ -75,7 +75,7 @@ class CacheFile:
 def diff_message(old, new):
     if old is None:
         return '\n\n'.join(
-            html.escape(line, quote=False) for line in new.splitlines()
+            format_line(line) for line in new.splitlines()
         )
 
     old_lines = old.splitlines()[::-1]
@@ -86,28 +86,47 @@ def diff_message(old, new):
     for tag, i1, i2, j1, j2 in diff.get_opcodes():
         if tag == "equal":
             for line in new_lines[j1:j2]:
-                result.append(html.escape(line, quote=False))
+                result.append(format_line(line))
         elif tag == "replace":
             if len(old_lines[i1:i2]) == len(new_lines[j1:j2]) == 1 and len(old_lines[i1]) == len(new_lines[j1]):
                 result.append("\n".join(
                     [
-                        f"<s>{html.escape(old_lines[i1], quote=False)}</s>",
-                        f"<i>{html.escape(new_lines[j1], quote=False)}</i>",
+                        format_line(old_lines[i1], "s"),
+                        format_line(new_lines[j1], "i"),
                     ]
                 ))
             else:
                 for line in new_lines[j1:j2]:
-                    result.append(f"<b>{html.escape(line, quote=False)}</b>")
+                    result.append(format_line(line, "b"))
                 for line in old_lines[i1:i2]:
-                    result.append(f"<s>{html.escape(line, quote=False)}</s>")
+                    result.append(format_line(line, "s"))
         elif tag == "delete":
             for line in old_lines[i1:i2]:
-                result.append(f"<s>{html.escape(line, quote=False)}</s>")
+                result.append(format_line(line, "s"))
         elif tag == "insert":
             for line in new_lines[j1:j2]:
-                result.append(f"<b>{html.escape(line, quote=False)}</b>")
+                result.append(format_line(line, "b"))
 
     return '\n\n'.join(result[::-1])
+
+
+def format_line(line, tag=""):
+    emoji = ""
+    if tag == "s":
+        pass
+    elif " опаленн" in line or " гаряч" in line:
+        emoji = "🌡️"
+    elif " водопостач" in line:
+        emoji = "💧"
+    elif " електр" in line:
+        emoji = "⚡"
+
+    text = html.escape(line, quote=False)
+    if tag:
+        text = f"<{tag}>{text}</{tag}>"
+    if emoji:
+        text = f"{emoji} {text}"
+    return text
 
 
 def normalize_message(message) -> str:
@@ -151,6 +170,7 @@ async def main():
         message = normalize_message(message)
         if "створіть заявку" in (lines := message.split(", "))[-1]:
             message = ", ".join(lines[:-1])
+        message = "\n\n".join(format_line(line) for line in message.splitlines())
 
     telegram = Telegram()
     try:
