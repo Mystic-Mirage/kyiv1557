@@ -112,7 +112,7 @@ def diff_message(old, new):
 
 def format_line(line, tag=""):
     emoji = ""
-    if tag == "s":
+    if tag == "s" or " проводить " in line:
         pass
     elif " холодн" in line:
         emoji = "💧"
